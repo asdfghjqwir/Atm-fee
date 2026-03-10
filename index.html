@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ドブ捨てマネー報告書：コンビニATM手数料編</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #00F5FF; --accent-pink: #FF007F; --yellow: #FFD700; --black: #1A1A1A; }
+        body { background-color: var(--bg-color); font-family: 'M PLUS Rounded 1c', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.5s ease; box-sizing: border-box; }
+        #app { width: 100%; max-width: 380px; background: #fff; border: 5px solid var(--black); border-radius: 30px; box-shadow: 10px 10px 0px var(--black); padding: 30px 20px; text-align: center; box-sizing: border-box; }
+        #quiz, #loading, #result { display: none; }
+        #quiz { display: block; }
+        h1 { font-size: 1.4rem; margin-bottom: 25px; line-height: 1.4; color: var(--black); }
+        .input-group { text-align: left; margin-bottom: 20px; }
+        label { font-size: 0.8rem; font-weight: 900; color: var(--black); margin-left: 5px; }
+        select, input[type="number"] { width: 100%; padding: 15px; border: 4px solid var(--black); border-radius: 15px; margin-top: 8px; font-size: 1.1rem; font-weight: 900; box-sizing: border-box; outline: none; background: #fff; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .result-card { background: #fff; border: 4px solid var(--black); border-radius: 25px; padding: 40px 15px 20px; margin-bottom: 25px; position: relative; }
+        .result-label { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--yellow); color: var(--black); font-size: 0.9rem; padding: 6px 25px; border-radius: 50px; border: 4px solid var(--black); white-space: nowrap; box-shadow: 4px 4px 0px var(--black); }
+        #result-rank { font-size: 1.4rem; font-weight: 900; margin-bottom: 10px; color: #333; }
+        .total-loss { font-size: 2.8rem; font-weight: 900; color: var(--accent-pink); line-height: 1.1; margin: 15px 0; text-shadow: 2px 2px 0px var(--black); word-break: break-all; }
+        .section-box { border-top: 4px solid var(--black); margin: 20px 0 10px; padding-top: 15px; text-align: left; }
+        .tag { color: #fff; font-size: 0.7rem; padding: 3px 12px; border-radius: 8px; border: 2px solid var(--black); display: inline-block; margin-bottom: 8px; font-weight: 900; }
+        .desc { font-size: 0.85rem; font-weight: 900; color: var(--black); line-height: 1.5; }
+        .solution-list { list-style: none; padding: 0; margin: 5px 0 0; }
+        .solution-list li { font-size: 0.85rem; font-weight: 900; margin-bottom: 5px; position: relative; padding-left: 20px; color: var(--black); }
+        .solution-list li::before { content: "✔"; position: absolute; left: 0; color: var(--accent-pink); }
+        .share-btn { width: 100%; padding: 16px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; cursor: pointer; background: #000; color: #fff; box-shadow: 0 6px 0px #444; transition: 0.1s; margin-bottom: 15px; display: block; text-decoration: none; font-family: inherit; box-sizing: border-box; text-align: center; }
+        .share-btn:active { transform: translateY(4px); box-shadow: 0 2px 0px #444; }
+        .physics-button { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 20px; font-weight: 900; cursor: pointer; background: #FF9900; color: #000; box-shadow: 0 8px 0px var(--black); transition: 0.1s; display: block; text-decoration: none; box-sizing: border-box; text-align: center; margin-bottom: 15px; font-size: 0.95rem; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .physics-button:active { transform: translateY(6px); box-shadow: 0 2px 0px var(--black); }
+        .btn-main { width: 100%; padding: 18px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; background: var(--yellow); box-shadow: 0 6px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0px var(--black); }
+        #loading { padding: 40px 0; }
+        #loading h2 { font-size: 1.2rem; color: var(--black); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .sub-note { font-size: 0.75rem; font-weight: 900; color: var(--black); margin-top: -10px; margin-bottom: 20px; opacity: 0.8; }
+        .reset-btn { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1rem; background: #eee; box-shadow: 0 4px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .reset-btn:active { transform: translateY(3px); box-shadow: 0 1px 0px var(--black); }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="quiz">
+        <h1>🏧 ドブ捨てマネー報告書<br><span style="font-size:0.8em;color:var(--accent-pink);">〜コンビニATM手数料編〜<br>110円をNISAに回してたら？</span></h1>
+        <div class="input-group">
+            <label>現在の年齢（18歳〜80歳）</label>
+            <input type="number" id="age" inputmode="numeric" min="18" max="80" placeholder="例: 30">
+        </div>
+        <div class="input-group">
+            <label>月に何回コンビニATMを使う？</label>
+            <select id="frequency">
+                <option value="1">月1回（たまに使う）</option>
+                <option value="3" selected>月3回（よく使う）</option>
+                <option value="5">月5回（ほぼ毎週）</option>
+                <option value="10">月10回以上（毎回コンビニ）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>1回の手数料は？</label>
+            <select id="fee">
+                <option value="110">110円（平日・無料時間帯外）</option>
+                <option value="220" selected>220円（土日・夜間）</option>
+                <option value="330">330円（複数回引き出し）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>何年続けてる？</label>
+            <select id="years">
+                <option value="1">1年未満</option>
+                <option value="3" selected>3年</option>
+                <option value="5">5年</option>
+                <option value="10">10年以上（ずっとこのまま）</option>
+            </select>
+        </div>
+        <button class="btn-main" onclick="diagnose()">💸 損失を査定する</button>
+    </div>
+
+    <div id="loading">
+        <h2>🏧 110円の小さすぎる暴力を計算中...</h2>
+    </div>
+
+    <div id="result">
+        <div class="result-card">
+            <div class="result-label">診断結果</div>
+            <div id="result-rank">---</div>
+            <div class="total-loss" id="totalLossDisplay">¥0</div>
+            <div class="sub-note">※このまま87歳まで続けた場合（年利5%複利）</div>
+            <div class="section-box">
+                <span class="tag" style="background:var(--bg-color);color:var(--black);">余計なお世話</span>
+                <div class="desc" id="jokeText" style="font-style:italic;"></div>
+            </div>
+            <div class="section-box" style="background:#f9f9f9;padding:15px;border-radius:15px;border:3px solid var(--black);">
+                <span class="tag" style="background:var(--black);color:#fff;">脱出コマンド</span>
+                <ul class="solution-list" id="solutions"></ul>
+            </div>
+        </div>
+        <button class="share-btn" onclick="shareX()">🐦 Xで恥をシェア</button>
+        <a id="amazonLink" href="#" target="_blank" class="physics-button">📦 Amazonで脱出グッズをゲット</a>
+        <button class="reset-btn" onclick="resetApp()">🔄 もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+const jokes = [
+    "110円の手数料、銀行に払う必要はゼロですよ。",
+    "コンビニATMを使うたびに銀行が喜んでますよ。",
+    "月3回の手数料、年間で考えたら驚く金額になりますよ。",
+    "ネット銀行に変えるだけで手数料がゼロになりますよ。",
+    "ATM手数料を払い続けてる人、銀行の優良顧客ですよ。",
+    "110円を「たいした額じゃない」と思うのが一番危険ですよ。",
+    "まとめて引き出せば手数料を減らせるの、知ってましたか？",
+    "キャッシュレス化するだけで手数料がゼロになりますよ。",
+    "コンビニATMの手数料、自販機のジュース代と同じですよ。",
+    "PayPayやSuicaを使えばATM自体が不要になりますよ。",
+    "手数料無料の時間帯を狙えばゼロになりますよ。",
+    "ATM手数料をNISAに変えた人、塵も積もれば山となりますよ。",
+    "月10回の手数料、年間26,400円が消えてますよ。",
+    "ネット銀行の手数料無料回数、使い切ってますか？",
+    "給料日前にATMを使う習慣、家計管理から見直してみてください。",
+    "110円を笑う者は110円に泣きますよ。",
+    "コンビニATMより銀行ATMの方が無料な場合がありますよ。",
+    "手数料を払うたびに「もったいない」と思ってるなら今すぐ変えてください。",
+    "スマホ一つで振込・引き出しが無料になる時代ですよ。",
+    "ATM手数料、一生払い続けると思うと怖くないですか？"
+];
+
+const escapeCommands = [
+    "ネット銀行（楽天・PayPay等）に乗り換えて手数料ゼロにする",
+    "キャッシュレス決済に切り替えてATM自体を使わない",
+    "まとめて引き出して月の手数料回数を減らす",
+    "手数料無料の時間帯・曜日だけATMを使う",
+    "節約した分をそのままNISAの積立に設定する",
+    "給与受取口座をATM無料の銀行に変える"
+];
+
+function diagnose() {
+    const age = parseInt(document.getElementById('age').value);
+    const frequency = parseInt(document.getElementById('frequency').value);
+    const fee = parseInt(document.getElementById('fee').value);
+    const pastYears = parseInt(document.getElementById('years').value);
+
+    if (isNaN(age) || age < 18 || age > 80) { alert('18歳から80歳の間で入力してください。'); return; }
+
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+
+        const monthly = frequency * fee;
+        const avgLife = 87;
+        const yearsLeft = Math.max(1, avgLife - age);
+        const r = 0.05 / 12;
+
+        const pastMonths = pastYears * 12;
+        const pastLoss = monthly * (Math.pow(1 + r, pastMonths) - 1) / r;
+        const futureMonths = yearsLeft * 12;
+        const futureLoss = monthly * (Math.pow(1 + r, futureMonths) - 1) / r;
+        const totalLoss = pastLoss + futureLoss;
+
+        let displayMoney = totalLoss >= 100000000
+            ? (totalLoss / 100000000).toFixed(1) + "億円"
+            : Math.floor(totalLoss / 10000).toLocaleString() + "万円";
+
+        document.getElementById('totalLossDisplay').innerText = "¥" + displayMoney;
+
+        let rank = "", bgColor = "";
+        if (frequency >= 10) { rank = "🔴 銀行に人生を捧げた伝説の手数料納税者"; bgColor = "#FF007F"; }
+        else if (frequency >= 5) { rank = "🟣 コンビニATMの超優良顧客殿堂入り"; bgColor = "#6A0DAD"; }
+        else if (frequency >= 3) { rank = "🟠 手数料垂れ流しの重症者"; bgColor = "#FF4500"; }
+        else if (pastYears >= 3) { rank = "🔵 地味に損し続けてる一般民"; bgColor = "#0055AA"; }
+        else { rank = "🟢 まだ間に合う手数料予備軍"; bgColor = "#2E7D32"; }
+
+        document.body.style.backgroundColor = bgColor;
+        document.getElementById('result-rank').innerText = rank;
+        document.getElementById('jokeText').innerText = jokes[Math.floor(Math.random() * jokes.length)];
+
+        const solList = document.getElementById('solutions');
+        solList.innerHTML = "";
+        const shuffled = [...escapeCommands].sort(() => 0.5 - Math.random());
+        shuffled.slice(0, 3).forEach(cmd => {
+            const li = document.createElement('li');
+            li.innerText = cmd;
+            solList.appendChild(li);
+        });
+
+        const keywords = ["ネット銀行", "キャッシュレス", "節約 本 おすすめ", "NISA 入門 本"];
+        const searchWord = encodeURIComponent(keywords[Math.floor(Math.random() * keywords.length)]);
+        document.getElementById('amazonLink').href = "https://www.amazon.co.jp/s?k=" + searchWord + "&tag=aicheck-22";
+    }, 1200);
+}
+
+function shareX() {
+    const rank = document.getElementById('result-rank').innerText;
+    const loss = document.getElementById('totalLossDisplay').innerText;
+    const text = encodeURIComponent("【ドブ捨てマネー報告書🏧コンビニATM手数料編】\n手数料を払い続けた結果、生涯損失（新NISA複利換算）は「" + loss + "」でした…💸\n\nランク：" + rank + "\n\n#ドブ捨てマネー報告書 #ATM手数料 #NISA");
+    window.open("https://twitter.com/intent/tweet?text=" + text, '_blank');
+}
+
+function resetApp() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    document.body.style.backgroundColor = '#00F5FF';
+}
+</script>
+</body>
+</html>
